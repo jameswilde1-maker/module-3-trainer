@@ -39,6 +39,13 @@ dialog{width:min(540px,92vw);max-height:90dvh;overflow:auto;border:1px solid #d3
 @media(max-width:990px){#shell{grid-template-columns:228px minmax(0,1fr)}aside{padding:16px 9px}header{height:64px;padding:0 18px;gap:20px}#body{padding:22px 18px 60px}.question{padding:24px}.status .line{gap:9px}.status .bar{display:none}.status .line{justify-content:space-between}.clock{margin:0}.search{width:24vw}.child{font-size:14px}.row{padding:14px 16px}.brand{font-size:21px}#chooser{max-width:39vw}}
 @media(max-width:780px){#shell{display:flex;flex:1}#right{flex:1}#hamburger{display:grid}aside{position:fixed;top:0;left:0;bottom:0;z-index:9;width:min(85vw,325px);display:none;box-shadow:8px 0 45px #0003;border:0}body.menu aside{display:block}body.menu #shade{display:block;position:fixed;inset:0;z-index:8;background:#18374c55}#crumbs{padding-inline:14px;height:44px}#chooser{max-width:44vw;font-size:14px}.brand small{display:none}.brand{font-size:18px;gap:3px}.brand svg{width:30px}header{gap:8px;height:57px;padding:0 12px}.search{height:33px;width:27vw}.search button{width:32px}.status{top:5px;padding:9px 10px}.status .line{font-size:12px}.status .line .link:first-of-type:not(:last-child){display:none}.clock{padding:7px 8px}.numbers{margin-top:6px}.question{scroll-margin-top:118px}.summary div{padding:12px}.summary b{font-size:21px}}
 @media(max-width:540px){#body{padding:18px 12px 58px}.home #body{padding-inline:17px}.home .row{padding:19px 15px}.home .row b{font-size:17px}h1{font-size:26px}h2{font-size:19px}#chooser{max-width:30vw;text-overflow:ellipsis}.question,.panel{padding:19px 16px;border-radius:13px}.stem{font-size:18px;margin:12px 0 8px}.answer{padding:11px;min-height:57px;gap:11px;font-size:14px}.letter{min-width:29px;height:29px}.radio{width:17px;height:17px}.ref{font-size:10px}.question .prompt{margin-bottom:15px}.row{gap:10px;padding:14px}.row .btn{padding:8px 12px;min-height:38px}.summary{gap:6px}.summary div{padding:10px}.summary b{font-size:19px}.summary small{font-size:12px}.search input{padding-inline:6px;font-size:14px}.search{width:27vw}.tools .square{width:24px}.tools{gap:5px!important}.actions{gap:8px}.btn{padding:9px 13px}.question .submit{margin-top:19px}.clock span{display:none}}
+
+.ref{align-items:center;gap:6px;flex-wrap:wrap}.ref .refend{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-left:auto;justify-content:flex-end;max-width:100%}.flag{font-size:13px;letter-spacing:normal;font-weight:600;display:inline-flex;gap:6px;align-items:center;min-height:34px;padding:5px 11px;color:#385f78;background:white;border:1px solid #cbd8df;border-radius:7px;text-transform:none;white-space:nowrap}
+.flag:hover{background:#f3f7fa}.flag[aria-pressed=true]{border-color:#d6af5e;background:#fff5dc;color:#815209}
+#flagStatus{display:block;margin-top:6px;color:#526576}#modal .flag{margin-top:14px}
+.practicePanel{border-left:4px solid #28668e}.practicePanel .desc{margin-bottom:15px}.drillscore{display:flex;gap:15px;align-items:center;font-size:14px;color:#456073;margin-bottom:13px}.drillscore b{color:var(--navy)}.drillbuttons{margin-top:18px}.drillbuttons .btn{min-width:150px}.weakrow .actions{flex-shrink:0;font-size:14px}.weakrow .actions button{padding-block:7px}
+body:has(.drillscore) .question{padding-block:22px}.notice{pointer-events:none}
+@media(max-width:680px){.weakrow{align-items:flex-start;flex-direction:column;gap:6px}.drillscore{font-size:13px;gap:8px}.drillscore .bar{height:6px}.drillscore span:last-child{margin-left:auto}.ref .refend{gap:6px}.flag{padding:4px 8px}.practicePanel .btn{flex:1 1 auto}.drillbuttons .btn{min-width:0;flex:1 1 auto}.ref .refend>span:first-child{display:none}.question .stem{margin-top:10px}.drillscore .bar{display:none}}
 </style></head>
 <body class="home"><div id="app">
 <header><button class="brand" data-act="home" aria-label="All modules"><svg viewBox="0 0 48 48" width="43" height="43" fill="none" stroke-linecap="round"><path stroke="#39b6de" stroke-width="3" d="M6 26A18 18 0 0 1 32 8"/><path stroke="#28668e" stroke-width="3" d="M38 13A18 18 0 0 1 41 31"/><path stroke="#92b720" stroke-width="3" d="M35 39A18 18 0 0 1 9 34"/><path fill="#354d60" d="m35 12-8 15-15 8 8-15z"/><circle cx="24" cy="24" r="2.5" fill="white"/></svg><span>Part-66<small>TRAINER</small></span></button>
@@ -112,9 +119,9 @@ function stateFor(m){
  if(states[m.n])return states[m.n];
  let data=read(key(m.n));
  if(!data){try{data=legacy(m,read(keys[m.n]))}catch{data=empty();toast('An older pack needs checking. Your original data is untouched. Restore a backup in Progress Tracker.')}}
- return states[m.n]=data;
+ return states[m.n]=setupPractice(data);
 }
-function rebuild(){bank=new Map([...mod.questions,...store.extra].map(q=>[q.id,q]));papers=[...mod.papers,...store.papers]}
+function rebuild(){bank=new Map([...mod.questions,...store.extra].map(q=>[q.id,q]));papers=[...mod.papers,...store.papers];for(const h of store.history)for(const r of h.rows)if(!bank.has(r.id)&&r.snapshot)bank.set(r.id,{...r.snapshot,id:r.id,archived:true})}
 function pool(t){return [...bank.values()].filter(q=>!q.archived&&!q.mock&&q.topic===t)}
 function score(r){return r.rows.filter(x=>x.correct).length}
 function home(){
@@ -132,7 +139,7 @@ function sidebar(){
  for(const [key,label] of Object.entries(names)){
  const on=section===key;
  html+='<button class="nav '+(on?'active':'')+'" data-act="'+key+'" '+(on?'aria-current="page"':'')+'>'+label+(key==='topics'?'<i></i>':'')+'</button>';
- if(on&&key==='topics')html+='<div class="children">'+Object.keys(mod.topics).map(t=>btn(topicName(t),'topic',t,'child '+(t===topic?'active':''))).join('')+'</div>'
+ if(on&&key==='topics')html+='<div class="children">'+btn('Continuous Practice','drill','normal:','child '+(page==='continuous'&&scope==='normal:'?'active':''))+btn('Weak areas ('+weakQuestions().length+')','weak','','child '+(page==='weak'||page==='continuous'&&scope.startsWith('weak:')?'active':''))+Object.keys(mod.topics).map(t=>btn(topicName(t),'topic',t,'child '+(t===topic&&page!=='weak'?'active':''))).join('')+'</div>'
  }
  $('side').innerHTML=html
 }
@@ -148,16 +155,16 @@ function mockList(){
  return row(p.title,prev?'Last score '+score(prev)+'/'+count+' · '+prev.date:count+' questions · '+duration()/60+' minutes','mock',i,'Start ›')
  }).join('')+(mod.n==='4'?row('Mixed blueprint mock','40 questions drawn from the two blueprint papers','mix','','Start ›'):'')+'</div>'
 }
-function topicsList(){return heading('Submodules','Select a submodule to add questions or start a knowledge check.')+'<div class="actions">'+btn('Import question packs','importTopics','','btn secondary')+'</div><div class="list">'+Object.keys(mod.topics).map(t=>row(topicName(t),pool(t).length+' questions','topic',t)).join('')+'</div>'}
+function topicsList(){return heading('Submodules','Select a submodule to add questions or start a knowledge check.')+practicePanel()+'<div class="actions">'+btn('Import question packs','importTopics','','btn secondary')+'</div><div class="list">'+Object.keys(mod.topics).map(t=>row(topicName(t),pool(t).length+' questions','topic',t)).join('')+'</div>'}
 function details(){
  const qs=pool(topic),n=qs.length;
- return heading(topicName(topic),n+' questions in this submodule.')+'<section class="panel"><h2>Knowledge check</h2><p class="desc">Choose one answer and submit it for immediate feedback.</p><div class="actions"><select aria-label="Number of questions" id="length">'+[10,20,40].filter(i=>i<n).map(i=>'<option value="'+i+'">'+i+' questions</option>').join('')+'<option value="'+n+'">All '+n+' questions</option></select>'+btn('Start knowledge check','start')+'</div></section><div class="actions">'+btn('Add question','add','','btn secondary')+btn('Import JSON','importTopics',topic,'btn secondary')+link('Download template','template')+'</div><h2 class="group">Question bank</h2><div class="list">'+qs.slice().reverse().map(q=>row(q.q,q.id,'preview',q.id,'View ›')).join('')+'</div>'
+ return heading(topicName(topic),n+' questions in this submodule.')+practicePanel(topic)+'<section class="panel"><h2>Knowledge check</h2><p class="desc">Choose one answer and submit it for immediate feedback.</p><div class="actions"><select aria-label="Number of questions" id="length">'+[10,20,40].filter(i=>i<n).map(i=>'<option value="'+i+'">'+i+' questions</option>').join('')+'<option value="'+n+'">All '+n+' questions</option></select>'+btn('Start knowledge check','start')+'</div></section><div class="actions">'+btn('Add question','add','','btn secondary')+btn('Import JSON','importTopics',topic,'btn secondary')+link('Download template','template')+'</div><h2 class="group">Question bank</h2><div class="list">'+qs.slice().reverse().map(q=>row(q.q,q.id,'preview',q.id,'View ›')).join('')+'</div>'
 }
 function progress(){
  const all=store.history,mocks=all.filter(h=>h.mock),rows=all.flatMap(h=>h.rows);
  return heading('Progress Tracker','Module '+mod.n+' · '+mod.title)+
  '<div class="summary">'+[['Sessions',all.length],['Mocks passed',mocks.filter(h=>score(h)>=h.rows.length*.75).length+' / '+mocks.length],['Overall accuracy',pct(rows.filter(r=>r.correct).length,rows.length)]].map(([t,v])=>'<div><small>'+t+'</small><b>'+v+'</b></div>').join('')+'</div>'+
- '<div class="actions">'+btn('Export backup','backup')+btn('Restore backup','restore','','btn secondary')+'</div><h2 class="group">Session history</h2>'+(all.length?'<div class="list">'+all.map((h,i)=>row(h.title,h.date+' · '+score(h)+'/'+h.rows.length+' correct','review',i,pct(score(h),h.rows.length)+' ›')).join('')+'</div>':'<p class="muted">Completed mocks and knowledge checks will appear here.</p>')+
+ '<div class="actions">'+btn('Weak areas ('+weakQuestions().length+')','weak','','btn secondary')+btn('Export backup','backup')+btn('Restore backup','restore','','btn secondary')+'</div><h2 class="group">Session history</h2>'+(all.length?'<div class="list">'+all.map((h,i)=>row(h.title,h.date+' · '+score(h)+'/'+h.rows.length+' correct','review',i,pct(score(h),h.rows.length)+' ›')).join('')+'</div>':'<p class="muted">Completed mocks and knowledge checks will appear here.</p>')+
  '<h2 class="group">Submodule accuracy</h2><div class="list">'+Object.keys(mod.topics).map(t=>{
  const r=rows.filter(row=>row.topic===t),c=r.filter(x=>x.correct).length;
  return '<button class="row" data-act="topic" data-arg="'+t+'"><div><b>'+E(topicName(t))+'</b><small>'+(r.length?c+' of '+r.length+' correct':'No attempts')+'</small></div><div class="track">'+pct(c,r.length)+'<div class="bar"><i style="width:'+(r.length?pct(c,r.length):'0%')+'"></i></div></div></button>'
@@ -175,13 +182,15 @@ function navigate(dest,arg){
  if(dest==='topic'){section='topics';topic=arg}
  if(dest==='run'){if(!store.active)return navigate('mocks');section=store.active.mock?'mocks':'topics';topic=store.active.topic||''}
  if(dest==='review'){review=store.history[Number(arg)];section='progress';topic=''}
+ if(dest==='weak'){section='topics';topic=weakFilter=arg||''}
+ if(dest==='continuous'){section='topics';topic=arg||''}
  if(dest==='search'){section='topics';topic=''}
  sidebar();
  const exam=dest==='run'||dest==='review',parent=topic?topicName(topic):names[section];
- $('trail').innerHTML=link('Module '+mod.n,'home')+' &gt; '+(exam?link(parent,topic?'topic':section,topic)+' &gt; '+(dest==='review'?'Review':store.active.mock?'Full mock':'Knowledge check'):E(dest==='search'?'Search':parent));
+ $('trail').innerHTML=link('Module '+mod.n,'home')+' &gt; '+(exam?link(parent,topic?'topic':section,topic)+' &gt; '+(dest==='review'?'Review':store.active.mock?'Full mock':'Knowledge check'):E(dest==='search'?'Search':parent)+(dest==='weak'?' &gt; Weak areas':dest==='continuous'?' &gt; Continuous Practice':''));
  $('tools').innerHTML=exam?'<button class="square" data-act="previous" aria-label="Previous question" title="Previous question">←</button><button class="square" data-act="next" aria-label="Next question" title="Next question">→</button>':'';
  $('body').className=exam?'exam':'';
- $('body').innerHTML=(exam?'':activeNotice())+({mocks:mockList,topics:topicsList,topic:details,progress,run:()=>paper(store.active),review:()=>paper(review,true),search:searchResults})[dest]();
+ $('body').innerHTML=(exam?'':activeNotice())+({weak:weakPage,continuous:continuousPage,mocks:mockList,topics:topicsList,topic:details,progress,run:()=>paper(store.active),review:()=>paper(review,true),search:searchResults})[dest]();
  document.title=parent+' · Module '+mod.n;$('scroll').scrollTop=0;$('top').hidden=true;
  if(dest==='run'&&store.active.deadline){timer=setInterval(tick,500);tick()}
 }
@@ -208,7 +217,7 @@ function question(a,i,done){
  if(locked){
  feedback='<div class="feedback '+(good?'':'incorrect')+'" role="status"><strong>'+(good?'✓ &nbsp; That is correct. Well done.':(pick===null?'Unanswered. ':'Incorrect. ')+'The correct answer is '+alpha[q.answer]+'.')+'</strong>'+(q.why?'<p>'+E(q.why)+'</p>':'')+(q.working&&q.why!==q.working?'<p>'+E(q.working)+'</p>':'')+'</div>'
  }
- return '<section id="q'+i+'" class="question '+(locked?good?'right':'wrong':'')+'"><div class="ref"><span>Question '+String(i+1).padStart(2,'0')+'</span><span title="'+E(q.id)+'">Ref '+E(ref)+'</span></div><h2 class="stem">'+E(q.q)+'</h2>'+(q.figure&&/^data:image\/(png|jpeg|webp);base64,/.test(q.figure)?'<img src="'+E(q.figure)+'" alt="Question diagram">':'')+'<p class="prompt">'+(done?E(topicName(q.topic)):'Select one answer.')+'</p>'+options+feedback+(!a.mock&&!done?'<button class="btn submit" data-act="submit" data-arg="'+i+'" '+(locked||pick===null?'disabled':'')+'>'+(locked?'Submitted':'Submit')+'</button>':'')+'</section>'
+ return '<section id="q'+i+'" class="question '+(locked?good?'right':'wrong':'')+'"><div class="ref"><span>Question '+String(a.drill?store.decks[scope].total+(locked?0:1):i+1).padStart(2,'0')+'</span><span class="refend"><span title="'+E(q.id)+'">Ref '+E(ref)+'</span>'+flagButton(q.id)+'</span></div><h2 class="stem">'+E(q.q)+'</h2>'+(q.figure&&/^data:image\/(png|jpeg|webp);base64,/.test(q.figure)?'<img src="'+E(q.figure)+'" alt="Question diagram">':'')+'<p class="prompt">'+(done?E(topicName(q.topic)):'Select one answer.')+'</p>'+options+feedback+(a.drill&&locked?afterAnswer(a,q):!a.mock&&!done?'<button class="btn submit" data-act="submit" data-arg="'+i+'" '+(locked||pick===null?'disabled':'')+'>'+(locked?'Submitted':'Submit')+'</button>':'')+'</section>'
 }
 function tracker(a,done){
  const marks=done?a.rows.map(r=>r.correct?'good':'bad'):a.picks.map((p,i)=>a.locked[i]?p===bank.get(a.ids[i]).answer?'good':'bad':p!==null?'done':'');
@@ -229,9 +238,11 @@ function tick(){
  if($('time'))$('time').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0')
 }
 function mark(i,j){
+ $('notice').hidden=true;
+ if(page==='continuous'){drillChoice(j);return}
  const a=store.active;if(page!=='run'||!a||a.locked[i])return;
  if(a.deadline&&Date.now()>=a.deadline){finish(true);return}
- if(j===undefined){if(a.mock||a.picks[i]===null)return;a.locked[i]=true}else a.picks[i]=j;
+ if(j===undefined){if(a.mock||a.picks[i]===null)return;a.locked[i]=true;if(a.picks[i]!==bank.get(a.ids[i]).answer){noteMisses(store,[{id:a.ids[i],correct:false}]);sidebar()}}else a.picks[i]=j;
  save();$('q'+i).outerHTML=question(a,i,false);
  const num=document.querySelector('.numbers').scrollLeft;$('status').innerHTML=tracker(a,false);document.querySelector('.numbers').scrollLeft=num;
  const target=$('q'+i).querySelector('.chosen');if(j!==undefined&&target&&keyboardPick)target.focus({preventScroll:true});
@@ -242,7 +253,7 @@ function finish(expired=false){
  const left=a.picks.filter(p=>p===null).length;
  if(!expired&&!confirm((left?left+' unanswered. These score zero. ':'')+(a.mock?'Submit this mock for marking?':'Finish and save this knowledge check?')))return;
  const rows=a.ids.map((id,i)=>{const q=bank.get(id);return {id,topic:q.topic,pick:a.picks[i],correct:q.answer===a.picks[i]}});
- store.history.unshift({title:a.title,date:new Date().toLocaleDateString('en-GB'),mock:a.mock,rows});store.active=null;save();navigate('review',0);if(expired)toast('Time is up. Your mock has been marked.')
+ noteMisses(store,rows.filter((r,i)=>!a.locked[i]&&(a.mock||r.pick!=null)));store.history.unshift({title:a.title,date:new Date().toLocaleDateString('en-GB'),mock:a.mock,rows});store.active=null;save();navigate('review',0);if(expired)toast('Time is up. Your mock has been marked.')
 }
 function expireOthers(){
  for(const [n,s] of Object.entries(states)){
@@ -250,9 +261,140 @@ function expireOthers(){
  if(store===s&&page==='run'){finish(true);return}
  const lookup=new Map([...db[n].questions,...s.extra].map(q=>[q.id,q]));
  const rows=a.ids.map((id,i)=>{const q=lookup.get(id);return {id,topic:q.topic,pick:a.picks[i],correct:q.answer===a.picks[i]}});
- s.history.unshift({title:a.title,date:new Date(a.deadline).toLocaleDateString('en-GB'),mock:true,rows});s.active=null;persist(n,s);
+ noteMisses(s,rows);s.history.unshift({title:a.title,date:new Date(a.deadline).toLocaleDateString('en-GB'),mock:true,rows});s.active=null;persist(n,s);
  if(page==='home')home();else if(store===s&&page!=='review')navigate(page,topic);
  toast('Module '+n+' mock finished. Results are in Progress Tracker.')
+ }
+}
+
+// Continuous practice keeps a separate shuffle for each module, submodule and weak list.
+let scope='',currentPool=[],weakFilter='';
+function setupPractice(s){
+ if(!Array.isArray(s.missed))s.missed=[...new Set(s.history.flatMap(h=>h.rows.filter(r=>!r.correct&&(h.mock||r.pick!=null)).map(r=>r.id)))];
+ if(!Array.isArray(s.flagged))s.flagged=[];
+ if(!s.decks||typeof s.decks!=='object'||Array.isArray(s.decks))s.decks={};
+ return s;
+}
+function noteMisses(s,rows){
+ const wrong=new Set(s.missed);
+ for(const r of rows)if(!r.correct)wrong.add(r.id);
+ s.missed=[...wrong]
+}
+function isWeak(id){return store.flagged.includes(id)||store.missed.includes(id)}
+function weakQuestions(t=''){
+ return [...new Set([...store.missed,...store.flagged])].map(id=>bank.get(id)).filter(q=>q&&(!t||q.topic===t))
+}
+function flagButton(id){
+ const on=store.flagged.includes(id);
+ return '<button type="button" class="flag" data-act="flag" data-arg="'+E(id)+'" aria-pressed="'+on+'" title="'+(on?'Remove this flag':'Save this question to Weak areas')+'"><svg width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="'+(on?'currentColor':'none')+'" aria-hidden="true"><path d="M4 18V3q3-2 6 0t6 0v9q-3 2-6 0t-6 0"/></svg>'+(on?'Flagged':'Didn’t know it')+'</button>'
+}
+function toggleFlag(id){
+ if(!bank.has(id))return;
+ const off=store.flagged.includes(id);
+ store.flagged=off?store.flagged.filter(x=>x!==id):[...store.flagged,id];save();
+ for(const b of document.querySelectorAll('[data-act="flag"]'))if(b.dataset.arg===id)b.outerHTML=flagButton(id);
+ if(page==='continuous'&&scope.startsWith('weak:')&&!isWeak(id)){advanceDrill(true);return}
+ sidebar();const note=off?(isWeak(id)?'Flag removed. Still saved as incorrect.':'Flag removed.'):'Saved to Weak areas · '+bank.get(id).topic;
+ const status=$('flagStatus');if(status)status.textContent=note;else toast(note)
+}
+function clearWeak(id){
+ store.missed=store.missed.filter(x=>x!==id);store.flagged=store.flagged.filter(x=>x!==id);save();
+ if(page==='continuous')advanceDrill(true);else navigate('weak',weakFilter)
+}
+function scopeTopic(k){return k.split(':')[1]||''}
+function candidates(k){
+ const t=scopeTopic(k),weak=k.startsWith('weak:');
+ const blocked=new Set(store.active?.mock?store.active.ids:[]);
+ const seen=new Set();
+ return (weak?weakQuestions(t):[...bank.values()].filter(q=>!q.mock&&!q.archived&&(!t||q.topic===t))).filter(q=>{
+ if(blocked.has(q.id))return false;
+ if(weak)return true;
+ const stem=norm(q.q);if(seen.has(stem))return false;seen.add(stem);return true
+ }).map(q=>q.id)
+}
+function drillBtn(k,label='Start practice',style='btn'){
+ const d=store.decks[k];return btn(d?'Resume practice':label,'drill',k,style)
+}
+function practicePanel(t=''){
+ const k='normal:'+t,d=store.decks[k],w=weakQuestions(t).length;
+ return '<section class="panel practicePanel"><h2>Continuous Practice</h2><p class="desc">'+(t?'Practise this submodule':'Mix all submodules')+' one question at a time. Your place saves automatically.'+(d?' You’ve answered '+Number(d.total)+' so far.':'')+'</p><div class="actions">'+drillBtn(k)+btn('Weak areas ('+w+')','weak',t,'btn secondary')+'</div></section>'
+}
+function weakPage(){
+ const t=weakFilter,qs=weakQuestions(t),k='weak:'+t;
+ const summary='<div class="actions space"><div><b>'+qs.length+' saved</b><div class="muted mini">'+qs.filter(q=>store.missed.includes(q.id)).length+' missed · '+qs.filter(q=>store.flagged.includes(q.id)).length+' flagged</div></div>'+
+ (candidates(k).length?drillBtn(k,t?'Practise weak questions':'Mix all weak questions'):qs.length?'<small>Finish your active mock to practise these questions.</small>':'')+'</div>';
+ const title=heading('Weak areas',t?topicName(t):'Wrong answers, skipped mock questions and questions you flag are saved here. Mark a question as learnt to remove it.');
+ if(!t)return title+'<section class="panel">'+summary+'</section><div class="list">'+Object.keys(mod.topics).map(code=>{
+ const sub=qs.filter(q=>q.topic===code);return row(topicName(code),sub.length+' saved · '+sub.filter(q=>store.flagged.includes(q.id)).length+' flagged','weak',code,sub.length?'Practise ›':'View ›')
+ }).join('')+'</div>';
+ const hidden=new Set(store.active?.mock?store.active.ids:[]);
+ return title+'<p class="desc">'+link('All weak areas','weak','')+'</p><section class="panel">'+summary+'</section>'+(qs.length?'<div class="list">'+qs.map(q=>{
+ const reason=[store.missed.includes(q.id)?'Missed':'',store.flagged.includes(q.id)?'Flagged':''].filter(Boolean).join(' · ');
+ return '<div class="row weakrow"><div><b>'+E(q.q)+'</b><small>'+reason+'</small></div><div class="actions">'+(hidden.has(q.id)?'<small>Mock in progress</small>':link('Review','preview',q.id)+link('Mark as learnt','learnt',q.id))+'</div></div>'
+ }).join('')+'</div>':'<div class="panel"><p>No weak questions saved for this submodule.</p><br>'+btn('Open submodule','topic',t)+'</div>')
+}
+function openDrill(k){
+ const t=scopeTopic(k),weak=k.startsWith('weak:');
+ if(t&&!has(mod.topics,t))return;
+ currentPool=candidates(k);
+ if(!currentPool.length){navigate(weak?'weak':t?'topic':'topics',t);return}
+ scope=k;
+ const d=store.decks[k]??={seen:[],id:null,pick:null,marked:false,total:0,correct:0,round:1};
+ const set=new Set(currentPool);d.seen=d.seen.filter(id=>set.has(id));
+ if(!set.has(d.id))drawQuestion(d);
+ save();navigate('continuous',t)
+}
+function drawQuestion(d){
+ const done=new Set(d.seen);
+ let left=currentPool.filter(id=>!done.has(id));
+ if(!left.length){d.seen=[];d.round++;left=currentPool.slice()}
+ if(left.length>1)left=left.filter(id=>id!==d.id);
+ d.id=left[Math.floor(Math.random()*left.length)];d.pick=null;d.marked=false
+}
+function advanceDrill(skip=false){
+ const d=store.decks[scope];if(!d||(!skip&&!d.marked))return;
+ currentPool=candidates(scope);
+ if(!currentPool.length){delete store.decks[scope];save();navigate('weak',scopeTopic(scope));return}
+ const valid=new Set(currentPool);d.seen=d.seen.filter(id=>valid.has(id));drawQuestion(d);save();navigate('continuous',scopeTopic(scope))
+}
+function continuousPage(){
+ const d=store.decks[scope],q=bank.get(d.id),weak=scope.startsWith('weak:');
+ const part=topicName(q.topic),a={ids:[q.id],picks:[d.pick],locked:[d.marked],mock:false,drill:true};
+ return '<div class="actions space"><h2>'+(weak?'Weak areas':'Continuous Practice')+'</h2>'+btn('Pause & exit','pause','','btn secondary')+'</div><p class="mini muted" style="margin:6px 0 15px">'+E(part)+'</p>'+
+ '<div class="drillscore"><b>'+d.correct+' / '+d.total+' correct</b><span>'+pct(d.correct,d.total)+'</span><div class="bar"><i style="width:'+pct(d.seen.length,currentPool.length)+'"></i></div><span>Round '+d.round+' · '+d.seen.length+' of '+currentPool.length+'</span></div>'+
+ question(a,0,false)
+}
+function drillChoice(j){
+ $('notice').hidden=true;
+ const d=store.decks[scope];if(!d||d.marked)return;
+ const q=bank.get(d.id);
+ if(j!==undefined){d.pick=j;save();document.querySelectorAll('.answer').forEach((b,i)=>{b.classList.toggle('chosen',i===j);b.setAttribute('aria-pressed',i===j?'true':'false')});document.querySelector('.submit').disabled=false;return}
+ if(d.pick===null)return;
+ d.marked=true;d.total++;d.seen.push(d.id);
+ const correct=d.pick===q.answer;if(correct)d.correct++;
+ const r={id:q.id,topic:q.topic,pick:d.pick,correct};
+ if(!correct)noteMisses(store,[r]);
+ const date=new Date().toLocaleDateString('en-GB'),t=scopeTopic(scope);
+ let log=store.history[0];
+ if(!log||log.scope!==scope||log.date!==date||log.rows.length>=50){
+ log={scope,date,mock:false,title:(scope.startsWith('weak:')?'Weak areas':'Continuous Practice')+' · '+(t?topicName(t):'All submodules'),rows:[]};store.history.unshift(log)
+ }
+ log.rows.push(r);save();sidebar();const pos=$('scroll').scrollTop;$('body').innerHTML=continuousPage();$('scroll').scrollTop=pos;
+ const next=document.querySelector('[data-act="advance"]');
+ if(next){next.focus({preventScroll:true});const dy=next.getBoundingClientRect().bottom+16-$('scroll').getBoundingClientRect().bottom;if(dy>0)$('scroll').scrollTop+=dy}
+}
+function afterAnswer(a,q){
+ const weak=scope.startsWith('weak:');
+ return '<div class="actions drillbuttons">'+btn('Next question →','advance')+(weak&&isWeak(q.id)?btn('Mark as learnt','learnt',q.id,'btn secondary'):'')+'</div>'
+}
+function exitPractice(){
+ const t=scopeTopic(scope);navigate(scope.startsWith('weak:')?'weak':t?'topic':'topics',t)
+}
+function checkDrills(s,ids){
+ setupPractice(s);
+ for(const k of ['missed','flagged'])if(s[k].some(id=>typeof id!=='string'))throw Error('Invalid weak area list.');
+ for(const [k,d] of Object.entries(s.decks)){
+ if(!['normal:','weak:'].some(p=>k===p||Object.keys(mod.topics).some(t=>k===p+t))||!ids.has(d?.id)||!Array.isArray(d.seen)||!d.seen.every(id=>ids.has(id))||![0,1,2,null].includes(d.pick)||typeof d.marked!=='boolean'||![d.round,d.total,d.correct].every(v=>Number.isSafeInteger(v)&&v>=0))throw Error('Invalid practice data.')
  }
 }
 
@@ -262,7 +404,7 @@ function download(file,obj){
 function showDialog(title,html){$('modal').innerHTML='<div class="actions space"><h2>'+E(title)+'</h2><button class="square" aria-label="Close" data-act="close">×</button></div>'+html;$('modal').showModal()}
 function preview(id){
  const q=bank.get(id);
- showDialog(topicName(q.topic),'<h3 style="margin:16px 0">'+E(q.q)+'</h3>'+(q.figure?'<img style="max-width:100%" alt="Question figure" src="'+E(q.figure)+'">':'')+q.options.map((o,i)=>'<p style="padding:9px 0;color:'+(q.answer===i?'#136944':'inherit')+'">'+alpha[i]+'. '+E(o)+(q.answer===i?' ✓':'')+'</p>').join('')+'<p class="desc" style="margin-top:14px">'+E(q.why)+'</p>'+btn('Open submodule','topic',q.topic))
+ showDialog(topicName(q.topic),flagButton(id)+'<small id="flagStatus" role="status"></small><h3 style="margin:16px 0">'+E(q.q)+'</h3>'+(q.figure?'<img style="max-width:100%" alt="Question figure" src="'+E(q.figure)+'">':'')+q.options.map((o,i)=>'<p style="padding:9px 0;color:'+(q.answer===i?'#136944':'inherit')+'">'+alpha[i]+'. '+E(o)+(q.answer===i?' ✓':'')+'</p>').join('')+'<p class="desc" style="margin-top:14px">'+E(q.why)+'</p>'+(has(mod.topics,q.topic)?btn('Open submodule','topic',q.topic):''))
 }
 function addQuestion(){
  showDialog('Add question','<p class="muted">'+E(topicName(topic))+'</p><form id="addForm"><label>Question<textarea class="field" name="q" required rows="2"></textarea></label>'+[...'ABC'].map(x=>'<label>Answer '+x+'<input class="field" name="'+x+'" required></label>').join('')+'<label>Correct answer<select name="answer" class="field"><option>A</option><option>B</option><option>C</option></select></label><label>Explanation (optional)<textarea class="field" name="why" rows="2"></textarea></label><p class="error" id="error"></p><div class="actions">'+btn('Save question','saveQuestion')+btn('Cancel','close','','btn secondary')+'</div></form>');
@@ -293,9 +435,9 @@ function backupData(raw){
  const a=s.active;if(a&&(!valid(a.ids)||!Array.isArray(a.picks)||a.picks.length!==a.ids.length||!Array.isArray(a.locked)||a.locked.length!==a.ids.length||!a.picks.every(x=>[0,1,2,null].includes(x))||!Number.isFinite(a.deadline)||typeof a.title!=='string'))fail();
  for(const h of s.history){
  if(!Array.isArray(h.rows)||!h.rows.length||typeof h.title!=='string'||typeof h.date!=='string')fail();
- for(const r of h.rows){if(typeof r?.correct!=='boolean'||![0,1,2,null].includes(r.pick))fail();if(r.snapshot)r.snapshot=clean(mod,r.snapshot,r.topic)}
+ for(const r of h.rows){if(typeof r?.correct!=='boolean'||![0,1,2,null].includes(r.pick))fail();if(r.snapshot){r.snapshot=clean(mod,r.snapshot,r.topic);ids.add(r.id)}}
  }
- return s;
+ checkDrills(s,ids);return s;
 }
 async function processFiles(files,job){
  if(!files.length)return;
@@ -304,7 +446,7 @@ async function processFiles(files,job){
  if(mod?.n!==job.n)throw Error('Reopen the original module before importing.');
  let next;
  if(job.mode==='restore'){
- next=backupData(data[0]);
+ next=setupPractice(backupData(data[0]));
  if(!confirm('Replace the saved questions and progress for Module '+mod.n+' with this backup? Other modules will stay unchanged.'))return;
  }else{
  const mock=job.mode==='mock',added=[],newPapers=[],ids=new Map(bank),stems=new Set([...bank.values()].filter(q=>!q.mock&&!q.archived).map(q=>q.topic+'|'+norm(q.q)));
@@ -354,6 +496,7 @@ let keyboardPick=false;document.addEventListener('click',e=>{keyboardPick=e.deta
  const act=b.dataset.act,arg=b.dataset.arg||'';
  if(act==='saveQuestion')return;
  e.preventDefault();
+ if(act==='flag'){toggleFlag(arg);return}
  if($('modal').open)$('modal').close();
  if(act==='close')return;
  if(act==='home'){home();return}
@@ -362,6 +505,11 @@ let keyboardPick=false;document.addEventListener('click',e=>{keyboardPick=e.deta
  if(store.active?.deadline&&Date.now()>=store.active.deadline){finish(true);return}
  if(['topics','mocks','progress','run','review','topic'].includes(act)){navigate(act,arg);return}
  switch(act){
+ case 'weak':navigate('weak',arg);break;
+ case 'drill':openDrill(arg);break;
+ case 'advance':advanceDrill();break;
+ case 'pause':exitPractice();break;
+ case 'learnt':clearWeak(arg);break;
  case 'mock':{const p=papers[Number(arg)];begin(p.title,p.ids,true);break}
  case 'mix':mix();break;
  case 'start':begin(topicName(topic),shuffled(pool(topic)).slice(0,Number($('length').value)).map(q=>q.id),false);break;
